@@ -46,6 +46,15 @@
         }
       }
     };
+
+    // Apply saved theme immediately to prevent light-mode flash on navigation
+    (function () {
+      const savedTheme = localStorage.getItem('green98_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
   </script>
   <style>
     /* Prevent pull-to-refresh or accidental text selection during fast taps */
@@ -1037,9 +1046,10 @@
 
     // Wire up all UI event listeners on window load
     window.onload = function () {
-      // Theme toggle
+      // Theme toggle (persists across all pages on games.green98.com)
       document.getElementById('btn-theme').addEventListener('click', () => {
-        document.documentElement.classList.toggle('dark');
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('green98_theme', isDark ? 'dark' : 'light');
       });
 
       // How to Play modal controls
