@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mine Man — A Mikey-Soft Production (1995 / 2026)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d97706'/%3E%3Cpath d='M8 15a8 8 0 0116 0v2H8v-2z' fill='%23fbbf24'/%3E%3Crect x='6' y='16' width='20' height='3' rx='1.5' fill='%23f59e0b'/%3E%3Ccircle cx='16' cy='12' r='2.5' fill='white'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,700;6..72,800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          keyframes: {
+            popIn: {
+              '0%': { transform: 'scale(0.92)', opacity: '0' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            },
+            bombFlash: {
+              '0%, 100%': { transform: 'scale(1)' },
+              '50%': { transform: 'scale(1.12)' },
+            },
+            shakeBoard: {
+              '0%, 100%': { transform: 'translate(0, 0)' },
+              '20%': { transform: 'translate(-6px, 3px)' },
+              '40%': { transform: 'translate(6px, -3px)' },
+              '60%': { transform: 'translate(-4px, -2px)' },
+              '80%': { transform: 'translate(4px, 2px)' },
+            }
+          },
+          animation: {
+            'pop-in': 'popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'bomb-flash': 'bombFlash 0.45s ease-in-out infinite',
+            'shake-board': 'shakeBoard 0.35s ease-in-out',
+          }
+        }
+      }
+    };
+
+    // Apply saved theme immediately to prevent light-mode flash
+    (function () {
+      const savedTheme = localStorage.getItem('green98_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+  <style>
+    body {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .dirt-cell {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.2s ease,
+                  border-color 0.2s ease,
+                  box-shadow 0.2s ease;
+    }
+
+    .dirt-cell:active {
+      transform: scale(0.93);
+    }
+  </style>
+</head>
+<body class="bg-[#F7F6F2] text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-[100dvh] flex flex-col justify-between transition-colors duration-200">
+
+  <!-- Top Navigation Header -->
+  <header class="w-full border-b border-slate-200/80 dark:border-slate-800 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md sticky top-0 z-30 shrink-0">
+    <div class="max-w-4xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="../" aria-label="Back to Games Arcade" class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors flex items-center gap-1">
+          <span>←</span>
+          <span class="hidden sm:inline">Games</span>
+        </a>
+
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center shadow-sm font-bold text-lg">
+            ⛏️
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-serif text-xl sm:text-2xl font-extrabold tracking-tight leading-none">Mine Man</h1>
+              <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300/60 dark:border-amber-800">1995</span>
+            </div>
+            <p class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium tracking-wide uppercase mt-0.5">A Mikey-Soft Production</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Header Controls -->
+      <div class="flex items-center gap-1 sm:gap-1.5">
+        <button id="btn-setup" title="Miner Setup & Difficulty" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors flex items-center gap-1">
+          <span id="header-avatar">👷</span>
+          <span class="hidden sm:inline">Miner Setup</span>
+        </button>
+
+        <button id="btn-scores" title="High Scores" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="High Scores">
+          🏆
+        </button>
+
+        <button id="btn-sound" title="Toggle Sound (F2)" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Toggle Sound">
+          <span id="sound-icon">🔊</span>
+        </button>
+
+        <button id="btn-help" title="Help Screen (F1)" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Help">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </button>
+
+        <button id="btn-theme" aria-label="Toggle Dark Mode" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Play Area -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-2.5 sm:py-4 flex flex-col justify-evenly gap-2">
+
+    <!-- HUD Telemetry Bar -->
+    <div class="w-full max-w-[540px] mx-auto flex flex-col gap-1.5">
+      <div class="grid grid-cols-4 gap-1.5 sm:gap-2.5 text-center">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl px-2 py-1.5 shadow-2xs">
+          <div class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">Trinkets</div>
+          <div id="hud-trinkets" class="font-mono text-sm sm:text-base font-extrabold text-amber-600 dark:text-amber-400">0 / 8</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl px-2 py-1.5 shadow-2xs">
+          <div class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">Score</div>
+          <div id="hud-score" class="font-mono text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">0</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl px-2 py-1.5 shadow-2xs">
+          <div class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">Shields</div>
+          <div id="hud-lives" class="font-mono text-sm sm:text-base font-extrabold text-rose-500">❤️❤️</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl px-2 py-1.5 shadow-2xs">
+          <div class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">Level</div>
+          <div id="hud-level" class="font-mono text-sm sm:text-base font-extrabold text-emerald-600 dark:text-emerald-400">Lvl 35</div>
+        </div>
+      </div>
+
+      <!-- Status / Memory Flash Indicator -->
+      <div class="flex items-center justify-between px-1 min-h-[1.35rem]">
+        <p id="status-msg" class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 truncate">
+          Watch the dirt! Bombs flash briefly—memorize them &amp; dig!
+        </p>
+        <span id="flash-badge" class="hidden text-[10px] font-mono font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-500 text-white animate-pulse shrink-0 ml-2">
+          💣 BOMBS VISIBLE!
+        </span>
+      </div>
+    </div>
+
+    <!-- 9x9 Mine Shaft Dirt Grid -->
+    <div class="w-full flex items-center justify-center my-auto">
+      <div id="mine-grid"
+           class="w-full max-w-[500px] aspect-square grid grid-cols-[repeat(9,minmax(0,1fr))] grid-rows-[repeat(9,minmax(0,1fr))] gap-1 sm:gap-1.5 p-2 sm:p-2.5 rounded-3xl bg-stone-300/70 dark:bg-stone-900 border-2 border-stone-400/60 dark:border-stone-800 shadow-inner select-none">
+        <!-- 81 cells rendered dynamically -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Floating Bottom Controls Bar -->
+  <footer class="w-full bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 sticky bottom-0 z-20 shrink-0 pb-[env(safe-area-inset-bottom)]">
+    <div class="w-full max-w-[540px] mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+      <!-- Sonar Pulse Hint Button -->
+      <button id="btn-sonar"
+              class="px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-800/80 hover:bg-amber-100 dark:hover:bg-amber-900/60 active:scale-95 transition-all flex items-center gap-1.5 shadow-2xs">
+        <span>📡</span>
+        <span>Sonar Flash (<span id="sonar-count">2</span>)</span>
+      </button>
+
+      <!-- Compact Mobile D-Pad (Optional quick-tap movement alongside direct tile tap & swipe) -->
+      <div class="flex items-center gap-1 sm:hidden">
+        <button data-dir="left" class="dpad-btn w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-slate-700 dark:text-slate-200 active:bg-amber-500 active:text-white">◀</button>
+        <button data-dir="up" class="dpad-btn w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-slate-700 dark:text-slate-200 active:bg-amber-500 active:text-white">▲</button>
+        <button data-dir="down" class="dpad-btn w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-slate-700 dark:text-slate-200 active:bg-amber-500 active:text-white">▼</button>
+        <button data-dir="right" class="dpad-btn w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-slate-700 dark:text-slate-200 active:bg-amber-500 active:text-white">▶</button>
+      </div>
+
+      <!-- New Shaft / Reset Button -->
+      <button id="btn-new-game"
+              class="px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 hover:opacity-95 active:scale-95 transition-all flex items-center gap-1.5 shadow-2xs">
+        <span>⛏️</span>
+        <span>New Shaft</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Miner Setup Modal (1995 Mikey-Soft Character Select + 0-100 Difficulty + Bonus Code) -->
+  <div id="setup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl animate-pop-in max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <span class="text-[10px] font-mono font-extrabold uppercase tracking-widest text-amber-600 dark:text-amber-400">Mikey-Soft Setup (c) 1995</span>
+          <h2 class="font-serif text-2xl font-extrabold">Miner Man Selection</h2>
+        </div>
+        <button id="close-setup" class="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white">✕</button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Miner Name -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Miner's Name</label>
+          <input id="input-miner-name" type="text" maxlength="16" value="Miner Man"
+                 class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+
+        <!-- 1-9 Miner Man Character Selection -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Miner Man Selection (1–9)</label>
+          <div id="avatar-grid" class="grid grid-cols-3 gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Difficulty Level (0-100) -->
+        <div>
+          <div class="flex items-center justify-between text-xs font-bold mb-1">
+            <span class="uppercase tracking-wider text-slate-500">Difficulty Level (0–100)</span>
+            <span id="diff-label" class="font-mono text-amber-600 dark:text-amber-400">35 (Standard)</span>
+          </div>
+          <input id="input-difficulty" type="range" min="0" max="100" step="5" value="35"
+                 class="w-full accent-amber-500 cursor-pointer" />
+          <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+            <span>0 (Easy)</span>
+            <span>50 (Veteran)</span>
+            <span>100 (Hardest)</span>
+          </div>
+        </div>
+
+        <!-- 1995 Bonus Code Easter Egg -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Secret Bonus Code</label>
+          <div class="flex gap-2">
+            <input id="input-bonus-code" type="text" placeholder="Try MIKEY95 or GREEN98"
+                   class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs uppercase focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <button id="btn-apply-code" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold hover:opacity-90">
+              Redeem
+            </button>
+          </div>
+          <p id="bonus-code-msg" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-1 hidden"></p>
+        </div>
+
+        <button id="btn-start-shaft" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-md transition-all">
+          Start Mining Job!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1995 Help Screen Modal -->
+  <div id="help-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-pop-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-serif text-2xl font-extrabold">H E L P &nbsp; S C R E E N</h2>
+        <button id="close-help" class="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        <p>
+          Dig through the deep dark dirt to recover all the <strong class="text-amber-600 dark:text-amber-400">lost trinkets (💎)</strong>! Tunnels collapse behind you, so <strong class="text-rose-600 dark:text-rose-400">you cannot backtrack</strong> onto already-dug squares—plan your route carefully!
+        </p>
+        <div class="p-3 rounded-2xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 space-y-1.5 text-xs">
+          <div>💣 <strong>Memory Flash:</strong> Every few seconds, hidden bombs briefly pop up on screen—memorize where they are!</div>
+          <div>🧭 <strong>Seismic Radar:</strong> Cleared dirt shows a subtle number telling you how many bombs touch that square.</div>
+          <div>👑 <strong>4× Bonus Trinkets:</strong> Listen for the <em>high-pitched 1995 beep</em>—golden crowns are worth up to <strong>4×</strong> a regular trinket!</div>
+        </div>
+        <p class="text-xs text-slate-500">
+          <strong>Controls:</strong> Use <strong>Arrow Keys / WASD</strong> on desktop, or <strong>tap any adjacent undug tile / swipe</strong> on mobile. Press <strong>Space</strong> for a Sonar Flash.
+        </p>
+        <p class="text-[11px] font-mono text-slate-400 pt-2 border-t border-slate-200 dark:border-slate-800">
+          Original programming &amp; graphics by Michael Green. A Mikey-Soft Production. (c) 1995 All Rights Reserved.
+        </p>
+      </div>
+      <button id="btn-help-ok" class="mt-4 w-full py-2.5 rounded-2xl bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-bold text-sm">
+        Back to the Mine
+      </button>
+    </div>
+  </div>
+
+  <!-- High Scores Modal (Hscores.txt) -->
+  <div id="scores-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop-in">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <span class="text-[10px] font-mono uppercase tracking-widest text-slate-400">Hscores.txt</span>
+          <h2 class="font-serif text-2xl font-extrabold">Top Miners</h2>
+        </div>
+        <button id="close-scores" class="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
+      </div>
+      <div id="scores-list" class="divide-y divide-slate-200 dark:divide-slate-800 font-mono text-xs my-3">
+        <!-- Rendered by JS -->
+      </div>
+      <button id="btn-scores-ok" class="mt-3 w-full py-2.5 rounded-2xl bg-slate-900 dark:bg-slate-800 text-white font-bold text-sm">
+        Close
+      </button>
+    </div>
+  </div>
+
+  <!-- Round Over / Congratulations Modal -->
+  <div id="end-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl animate-pop-in">
+      <div id="end-icon" class="text-4xl mb-2">🎉</div>
+      <h2 id="end-title" class="font-serif text-2xl sm:text-3xl font-extrabold mb-1">C O N G R A T U L A T I O N S !</h2>
+      <p id="end-desc" class="text-sm text-slate-600 dark:text-slate-400 mb-4">
+        You have just finished your mining job!
+      </p>
+
+      <div class="bg-slate-50 dark:bg-slate-800/80 rounded-2xl p-3.5 mb-5 border border-slate-200/80 dark:border-slate-700 font-mono text-xs space-y-1">
+        <div class="flex justify-between"><span class="text-slate-400">Miner:</span><span id="end-miner" class="font-bold">Miner Man</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Difficulty:</span><span id="end-diff" class="font-bold">35</span></div>
+        <div class="flex justify-between text-sm pt-1 border-t border-slate-200 dark:border-slate-700"><span class="text-slate-400">Final Score:</span><span id="end-score" class="font-extrabold text-amber-600 dark:text-amber-400">0</span></div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <button id="btn-play-again" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-md transition-all">
+          Dig Next Shaft →
+        </button>
+        <button id="btn-end-setup" class="w-full py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm">
+          Change Miner / Difficulty
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GRID_SIZE = 9;
+
+    // 9 Selectable Miner Man Characters (1995 tribute)
+    const MINERS = [
+      { id: 1, icon: '👷', name: 'Classic 95' },
+      { id: 2, icon: '🤠', name: 'Gold Rush' },
+      { id: 3, icon: '🧑‍🚀', name: 'Astro Miner' },
+      { id: 4, icon: '🤖', name: 'Robo-Dig' },
+      { id: 5, icon: '🦊', name: 'Tunnel Fox' },
+      { id: 6, icon: '🧙', name: 'Gem Wizard' },
+      { id: 7, icon: '🦝', name: 'Bandit' },
+      { id: 8, icon: '🐻', name: 'Grizzly' },
+      { id: 9, icon: '👾', name: 'DOS Sprite' }
+    ];
+
+    const state = {
+      minerName: 'Miner Man',
+      minerAvatar: '👷',
+      difficulty: 35,
+      soundOn: true,
+      bonusActive: false,
+      score: 0,
+      lives: 2,
+      sonarLeft: 2,
+      trinketsCollected: 0,
+      totalTrinkets: 8,
+      combo: 0,
+      player: { r: 4, c: 4 },
+      grid: [],
+      bombsVisible: false,
+      gameOver: false,
+      flashIntervalId: null,
+      flashTimeoutId: null
+    };
+
+    // Retro 1995 PC Speaker Web Audio Synthesizer (zero external audio URLs)
+    let audioCtx = null;
+    function beep(freq, duration = 0.08, type = 'square', delay = 0, vol = 0.06) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function playSound(event) {
+      if (event === 'dig') {
+        beep(210, 0.05, 'triangle', 0, 0.05);
+      } else if (event === 'trinket') {
+        beep(660, 0.08, 'square', 0, 0.06);
+        beep(990, 0.12, 'square', 0.07, 0.06);
+      } else if (event === 'bonus') {
+        // Signature 1995 high-pitched beep for 4x bonus trinket!
+        beep(1760, 0.08, 'square', 0, 0.07);
+        beep(2349, 0.08, 'square', 0.07, 0.07);
+        beep(3136, 0.18, 'square', 0.14, 0.07);
+      } else if (event === 'flash') {
+        beep(880, 0.04, 'sine', 0, 0.03);
+      } else if (event === 'boom') {
+        beep(110, 0.25, 'sawtooth', 0, 0.1);
+        beep(75, 0.35, 'sawtooth', 0.08, 0.1);
+      } else if (event === 'win') {
+        [523, 659, 784, 1046].forEach((f, i) => beep(f, 0.14, 'square', i * 0.09, 0.06));
+      }
+    }
+
+    function updateStatus(msg, tone = 'neutral') {
+      const el = document.getElementById('status-msg');
+      el.textContent = msg;
+      el.className = 'text-xs sm:text-sm font-semibold truncate ';
+      if (tone === 'good') el.className += 'text-emerald-600 dark:text-emerald-400';
+      else if (tone === 'bonus') el.className += 'text-amber-600 dark:text-amber-400';
+      else if (tone === 'bad') el.className += 'text-rose-600 dark:text-rose-400';
+      else el.className += 'text-slate-600 dark:text-slate-300';
+    }
+
+    // Find a valid self-avoiding route from (4,4) through open (non-bomb) cells
+    function findValidRoute(bombSet, targetLength) {
+      const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+      const visited = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(false));
+      const path = [{ r: 4, c: 4 }];
+      visited[4][4] = true;
+      let steps = 0;
+
+      function dfs(r, c) {
+        if (path.length >= targetLength) return true;
+        if (++steps > 2500) return false;
+
+        // Collect open neighbors and sort by Warnsdorff degree + slight randomness
+        const neighbors = [];
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE && !visited[nr][nc] && !bombSet.has(`${nr},${nc}`)) {
+            let openExits = 0;
+            for (const [dr2, dc2] of dirs) {
+              const nnr = nr + dr2, nnc = nc + dc2;
+              if (nnr >= 0 && nnr < GRID_SIZE && nnc >= 0 && nnc < GRID_SIZE && !visited[nnr][nnc] && !bombSet.has(`${nnr},${nnc}`)) {
+                openExits++;
+              }
+            }
+            neighbors.push({ r: nr, c: nc, openExits, jitter: Math.random() });
+          }
+        }
+
+        neighbors.sort((a, b) => (a.openExits - b.openExits) || (a.jitter - b.jitter));
+
+        for (const next of neighbors) {
+          visited[next.r][next.c] = true;
+          path.push({ r: next.r, c: next.c });
+          if (dfs(next.r, next.c)) return true;
+          path.pop();
+          visited[next.r][next.c] = false;
+        }
+        return false;
+      }
+
+      return dfs(4, 4) ? path : null;
+    }
+
+    // Start a fresh mine shaft with well-scattered bombs and a guaranteed solvable route
+    function initGame() {
+      clearTimers();
+
+      const bombCount = Math.round(9 + (state.difficulty / 100) * 15);
+      state.totalTrinkets = Math.round(7 + (state.difficulty / 100) * 5);
+      state.trinketsCollected = 0;
+      state.combo = 0;
+      state.lives = state.bonusActive ? 3 : 2;
+      state.sonarLeft = state.bonusActive ? 3 : 2;
+      state.gameOver = false;
+      state.player = { r: 4, c: 4 };
+
+      state.grid = Array.from({ length: GRID_SIZE }, () =>
+        Array.from({ length: GRID_SIZE }, () => ({
+          dug: false,
+          hasBomb: false,
+          bombExploded: false,
+          trinket: null,
+          adjBombs: 0
+        }))
+      );
+
+      let chosenBombs = new Set();
+      let verifiedRoute = null;
+      let bestFallbackBombs = null;
+      let bestFallbackRoute = null;
+      const minRouteLength = Math.min(44, state.totalTrinkets * 2 + 8);
+
+      // Scatter bombs across the whole grid with anti-clustering spacing, then verify a winnable path exists
+      for (let attempt = 0; attempt < 120; attempt++) {
+        const candidateBombs = new Set();
+        const coords = [];
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            // Keep starting tile and immediate cardinal exits open
+            if (Math.abs(r - 4) + Math.abs(c - 4) <= 1) continue;
+            coords.push({ r, c });
+          }
+        }
+
+        // Fisher-Yates shuffle
+        for (let i = coords.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [coords[i], coords[j]] = [coords[j], coords[i]];
+        }
+
+        // Pick scattered bombs (avoiding orthogonally adjacent bomb clumps on first pass)
+        for (const { r, c } of coords) {
+          if (candidateBombs.size >= bombCount) break;
+          const touchesBomb = [[-1, 0], [1, 0], [0, -1], [0, 1]].some(([dr, dc]) =>
+            candidateBombs.has(`${r + dr},${c + dc}`)
+          );
+          if (!touchesBomb) {
+            candidateBombs.add(`${r},${c}`);
+          }
+        }
+
+        // Top up if high difficulty needs a few extra bombs
+        for (const { r, c } of coords) {
+          if (candidateBombs.size >= bombCount) break;
+          candidateBombs.add(`${r},${c}`);
+        }
+
+        const route = findValidRoute(candidateBombs, minRouteLength);
+        if (route) {
+          chosenBombs = candidateBombs;
+          verifiedRoute = route;
+          break;
+        }
+
+        // Keep a valid shorter route with the full bomb set as backup for difficulty 100
+        if (!bestFallbackRoute) {
+          const shortRoute = findValidRoute(candidateBombs, state.totalTrinkets + 2);
+          if (shortRoute) {
+            bestFallbackBombs = candidateBombs;
+            bestFallbackRoute = shortRoute;
+          }
+        }
+      }
+
+      // Use best full-bomb layout if the extra-long route wasn't reached
+      if (!verifiedRoute) {
+        if (bestFallbackRoute && bestFallbackBombs) {
+          chosenBombs = bestFallbackBombs;
+          verifiedRoute = bestFallbackRoute;
+        } else {
+          verifiedRoute = findValidRoute(chosenBombs, state.totalTrinkets + 2) || [{ r: 4, c: 4 }];
+        }
+      }
+
+      // Apply scattered bombs to grid
+      for (const key of chosenBombs) {
+        const [r, c] = key.split(',').map(Number);
+        state.grid[r][c].hasBomb = true;
+      }
+
+      // Spread trinkets evenly along the verified solvable route (excluding start cell)
+      const pathSpots = verifiedRoute.slice(1);
+      const pickedIndices = [];
+      if (pathSpots.length <= state.totalTrinkets) {
+        for (let i = 0; i < pathSpots.length; i++) pickedIndices.push(i);
+      } else {
+        const step = pathSpots.length / state.totalTrinkets;
+        for (let i = 0; i < state.totalTrinkets; i++) {
+          const baseIdx = Math.floor(i * step);
+          const jitter = Math.floor(Math.random() * Math.max(1, Math.floor(step)));
+          pickedIndices.push(Math.min(pathSpots.length - 1, baseIdx + jitter));
+        }
+      }
+
+      // Randomize which two slots get the 4x bonus crowns
+      const bonusSlots = new Set();
+      while (bonusSlots.size < Math.min(2, pickedIndices.length)) {
+        bonusSlots.add(Math.floor(Math.random() * pickedIndices.length));
+      }
+
+      pickedIndices.forEach((pathIdx, i) => {
+        const { r, c } = pathSpots[pathIdx];
+        state.grid[r][c].trinket = bonusSlots.has(i) ? 'bonus' : 'regular';
+      });
+
+      // Calculate adjacent bomb counts (Seismic Radar) for every cell
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          let count = 0;
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+              if (dr === 0 && dc === 0) continue;
+              const nr = r + dr, nc = c + dc;
+              if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE && state.grid[nr][nc].hasBomb) {
+                count++;
+              }
+            }
+          }
+          state.grid[r][c].adjBombs = count;
+        }
+      }
+
+      // Dig starting tile (4,4)
+      state.grid[4][4].dug = true;
+
+      renderGrid();
+      updateStatus('Memorize the flashing bombs! Plan your route — no backtracking!');
+
+      // Initial bomb reveal + periodic memory flash loop
+      triggerBombFlash(1400);
+      const flashEveryMs = Math.max(3200, 6200 - state.difficulty * 26);
+      const flashDurationMs = Math.max(550, 1150 - state.difficulty * 5);
+      state.flashIntervalId = setInterval(() => {
+        if (!state.gameOver) triggerBombFlash(flashDurationMs);
+      }, flashEveryMs);
+    }
+
+    function clearTimers() {
+      if (state.flashIntervalId) clearInterval(state.flashIntervalId);
+      if (state.flashTimeoutId) clearTimeout(state.flashTimeoutId);
+      state.flashIntervalId = null;
+      state.flashTimeoutId = null;
+    }
+
+    function triggerBombFlash(durationMs = 900) {
+      state.bombsVisible = true;
+      document.getElementById('flash-badge').classList.remove('hidden');
+      playSound('flash');
+      renderGrid();
+
+      if (state.flashTimeoutId) clearTimeout(state.flashTimeoutId);
+      state.flashTimeoutId = setTimeout(() => {
+        state.bombsVisible = false;
+        document.getElementById('flash-badge').classList.add('hidden');
+        renderGrid();
+      }, durationMs);
+    }
+
+    // Check whether the miner has at least one adjacent undug square left
+    function hasAvailableMoves() {
+      const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+      return dirs.some(([dr, dc]) => {
+        const nr = state.player.r + dr;
+        const nc = state.player.c + dc;
+        return nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE && !state.grid[nr][nc].dug;
+      });
+    }
+
+    // Move miner by (dr, dc) — no backtracking onto previously dug tiles!
+    function moveMiner(dr, dc) {
+      if (state.gameOver) return;
+      const nr = state.player.r + dr;
+      const nc = state.player.c + dc;
+      if (nr < 0 || nr >= GRID_SIZE || nc < 0 || nc >= GRID_SIZE) return;
+
+      const cell = state.grid[nr][nc];
+
+      if (cell.dug) {
+        beep(140, 0.06, 'sawtooth');
+        updateStatus('⛔ Tunnel collapsed behind you — no backtracking!', 'bad');
+        return;
+      }
+
+      state.player = { r: nr, c: nc };
+      cell.dug = true;
+
+      if (cell.hasBomb) {
+        cell.bombExploded = true;
+        state.combo = 0;
+        state.lives -= 1;
+        playSound('boom');
+        const board = document.getElementById('mine-grid');
+        board.classList.remove('animate-shake-board');
+        void board.offsetWidth;
+        board.classList.add('animate-shake-board');
+
+        if (state.lives <= 0) {
+          finishGame(false, 'Your Hardhat Shields broke on a hidden bomb!');
+          return;
+        } else {
+          updateStatus(`💥 Hit a hidden bomb! Hardhat Shield absorbed it (${state.lives} left).`, 'bad');
+        }
+      } else if (cell.trinket) {
+        state.trinketsCollected += 1;
+        state.combo += 1;
+        const mult = Math.min(4, 1 + Math.floor(state.combo / 2));
+
+        if (cell.trinket === 'bonus') {
+          const pts = 400 * mult;
+          state.score += pts;
+          playSound('bonus');
+          updateStatus(`👑 HIGH-PITCH BEEP! 4× Bonus Trinket (+${pts} pts)!`, 'bonus');
+        } else {
+          const pts = 100 * mult;
+          state.score += pts;
+          playSound('trinket');
+          updateStatus(`💎 Recovered trinket! (+${pts} pts${mult > 1 ? ` • ${mult}× Combo` : ''})`, 'good');
+        }
+        cell.trinket = null;
+
+        if (state.trinketsCollected >= state.totalTrinkets) {
+          finishGame(true);
+          return;
+        }
+      } else {
+        state.combo = 0;
+        state.score += 10;
+        playSound('dig');
+        if (cell.adjBombs > 0) {
+          updateStatus(`Careful! Radar detects ${cell.adjBombs} hidden bomb${cell.adjBombs === 1 ? '' : 's'} adjacent.`);
+        } else {
+          updateStatus('Clear dirt — no bombs touching this square.');
+        }
+      }
+
+      renderGrid();
+
+      if (!state.gameOver && !hasAvailableMoves()) {
+        finishGame(false, 'You boxed yourself into a dead end with no undug dirt left!');
+      }
+    }
+
+    function finishGame(won, customLoseReason = '') {
+      state.gameOver = true;
+      state.bombsVisible = true;
+      clearTimers();
+      renderGrid();
+
+      if (won) {
+        const clearBonus = 250 + state.difficulty * 10 + state.lives * 150;
+        state.score += clearBonus;
+        playSound('win');
+      }
+
+      saveHighScore(state.minerName, state.difficulty, state.score);
+
+      setTimeout(() => {
+        document.getElementById('end-icon').textContent = won ? '🏆' : '🚧';
+        document.getElementById('end-title').textContent = won
+          ? "C O N G R A T U L A T I O N S !"
+          : "S H A F T   B L O C K E D !";
+        document.getElementById('end-desc').textContent = won
+          ? 'You planned the perfect route and recovered every lost trinket!'
+          : `${customLoseReason} (${state.trinketsCollected}/${state.totalTrinkets} trinkets recovered)`;
+        document.getElementById('end-miner').textContent = `${state.minerAvatar} ${state.minerName}`;
+        document.getElementById('end-diff').textContent = `${state.difficulty} / 100`;
+        document.getElementById('end-score').textContent = state.score.toLocaleString();
+
+        const modal = document.getElementById('end-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }, 550);
+    }
+
+    function getHighScores() {
+      try {
+        const raw = localStorage.getItem('green98_mineman_scores');
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [
+        { name: 'Mikey-Soft', level: 85, score: 4200 },
+        { name: 'Green98', level: 60, score: 2850 },
+        { name: 'Digger Dan', level: 35, score: 1650 }
+      ];
+    }
+
+    function saveHighScore(name, level, score) {
+      if (score <= 0) return;
+      const list = getHighScores();
+      list.push({ name: name || 'Miner Man', level, score });
+      list.sort((a, b) => b.score - a.score);
+      localStorage.setItem('green98_mineman_scores', JSON.stringify(list.slice(0, 7)));
+    }
+
+    function renderHighScores() {
+      const list = getHighScores();
+      document.getElementById('scores-list').innerHTML = list
+        .map((row, idx) => `
+          <div class="py-2 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-slate-400 w-4">${idx + 1}.</span>
+              <span class="font-bold text-slate-900 dark:text-white">${row.name}</span>
+            </div>
+            <div class="flex items-center gap-4">
+              <span class="text-slate-400">Lvl ${row.level}</span>
+              <span class="font-extrabold text-amber-600 dark:text-amber-400 w-16 text-right">${row.score.toLocaleString()}</span>
+            </div>
+          </div>
+        `).join('');
+    }
+
+    // Render 9x9 Mine Grid & HUD
+    function renderGrid() {
+      document.getElementById('hud-trinkets').textContent = `${state.trinketsCollected} / ${state.totalTrinkets}`;
+      document.getElementById('hud-score').textContent = state.score.toLocaleString();
+      document.getElementById('hud-lives').textContent = state.lives > 0 ? '❤️'.repeat(state.lives) : '💀';
+      document.getElementById('hud-level').textContent = `Lvl ${state.difficulty}`;
+      document.getElementById('header-avatar').textContent = state.minerAvatar;
+      document.getElementById('sonar-count').textContent = state.sonarLeft;
+
+      const sonarBtn = document.getElementById('btn-sonar');
+      sonarBtn.disabled = state.sonarLeft <= 0 || state.gameOver;
+      sonarBtn.classList.toggle('opacity-50', sonarBtn.disabled);
+
+      const gridEl = document.getElementById('mine-grid');
+      gridEl.innerHTML = '';
+
+      const numColors = [
+        '',
+        'text-sky-600 dark:text-sky-400',
+        'text-emerald-600 dark:text-emerald-400',
+        'text-amber-600 dark:text-amber-400',
+        'text-rose-600 dark:text-rose-400',
+        'text-purple-600 dark:text-purple-400'
+      ];
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = state.grid[r][c];
+          const isPlayer = state.player.r === r && state.player.c === c;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+
+          let classes = 'dirt-cell relative w-full h-full overflow-hidden leading-none rounded-lg sm:rounded-xl flex items-center justify-center font-mono font-extrabold text-xs sm:text-sm ';
+          let inner = '';
+
+          if (cell.dug) {
+            if (cell.bombExploded) {
+              classes += 'bg-rose-500/25 border border-rose-500/60';
+              inner = '<span class="text-base sm:text-xl">💥</span>';
+            } else {
+              classes += 'bg-[#EAE6DC] dark:bg-slate-800/85 border border-stone-300/70 dark:border-slate-700/70 cursor-not-allowed opacity-90';
+              if (!isPlayer && cell.adjBombs > 0) {
+                inner = `<span class="${numColors[Math.min(5, cell.adjBombs)]}">${cell.adjBombs}</span>`;
+              }
+            }
+          } else {
+            // Undug deep dark dirt
+            classes += 'bg-amber-900/85 dark:bg-stone-800 border border-amber-950/40 dark:border-stone-700 shadow-xs cursor-pointer hover:brightness-110 ';
+
+            if (state.bombsVisible && cell.hasBomb) {
+              classes += '!bg-rose-600 !border-rose-400 animate-bomb-flash ';
+              inner = '<span class="text-sm sm:text-lg">💣</span>';
+            } else if (cell.trinket === 'bonus') {
+              inner = '<span class="text-xs sm:text-base opacity-90">👑</span>';
+            } else if (cell.trinket === 'regular') {
+              inner = '<span class="text-xs sm:text-base opacity-85">💎</span>';
+            }
+          }
+
+          if (isPlayer) {
+            inner = `<span class="text-base sm:text-2xl drop-shadow-xs z-10">${state.minerAvatar}</span>`;
+          }
+
+          btn.className = classes;
+          btn.innerHTML = inner;
+
+          btn.addEventListener('click', () => {
+            if (state.gameOver) return;
+            const dr = r - state.player.r;
+            const dc = c - state.player.c;
+            if (dr === 0 && dc === 0) return;
+            if (Math.abs(dr) >= Math.abs(dc)) {
+              moveMiner(Math.sign(dr), 0);
+            } else {
+              moveMiner(0, Math.sign(dc));
+            }
+          });
+
+          gridEl.appendChild(btn);
+        }
+      }
+    }
+
+    function renderAvatarSelector() {
+      const container = document.getElementById('avatar-grid');
+      container.innerHTML = MINERS.map(m => {
+        const selected = m.icon === state.minerAvatar;
+        return `
+          <button type="button" data-avatar="${m.icon}"
+                  class="p-2 rounded-xl border text-left flex items-center gap-2 transition-all ${
+                    selected
+                      ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-500 ring-1 ring-amber-500'
+                      : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }">
+            <span class="text-lg">${m.icon}</span>
+            <span class="text-[11px] font-bold truncate">${m.id}. ${m.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.minerAvatar = btn.dataset.avatar;
+          renderAvatarSelector();
+        });
+      });
+    }
+
+    window.onload = function () {
+      // Shared dark/light mode toggle
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('green98_theme', isDark ? 'dark' : 'light');
+      });
+
+      // Sound toggle (F2)
+      const toggleSound = () => {
+        state.soundOn = !state.soundOn;
+        document.getElementById('sound-icon').textContent = state.soundOn ? '🔊' : '🔇';
+        updateStatus(`Sound is ${state.soundOn ? 'On' : 'Off'}`);
+      };
+      document.getElementById('btn-sound').addEventListener('click', toggleSound);
+
+      // Sonar Pulse button
+      document.getElementById('btn-sonar').addEventListener('click', () => {
+        if (state.sonarLeft <= 0 || state.gameOver) return;
+        state.sonarLeft -= 1;
+        updateStatus('📡 Sonar Pulse! Memorize the flashing bombs!', 'bonus');
+        triggerBombFlash(1500);
+      });
+
+      // New Shaft button
+      document.getElementById('btn-new-game').addEventListener('click', () => {
+        state.score = 0;
+        initGame();
+      });
+
+      // Mobile D-pad buttons
+      document.querySelectorAll('.dpad-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const dir = btn.dataset.dir;
+          if (dir === 'up') moveMiner(-1, 0);
+          if (dir === 'down') moveMiner(1, 0);
+          if (dir === 'left') moveMiner(0, -1);
+          if (dir === 'right') moveMiner(0, 1);
+        });
+      });
+
+      // Touch swipe support on the grid
+      let touchStartX = 0, touchStartY = 0;
+      const gridEl = document.getElementById('mine-grid');
+      gridEl.addEventListener('touchstart', (e) => {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+      gridEl.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+        if (Math.abs(dx) > Math.abs(dy)) moveMiner(0, Math.sign(dx));
+        else moveMiner(Math.sign(dy), 0);
+      }, { passive: true });
+
+      // Keyboard controls (Arrows / WASD / Space / F1 / F2)
+      window.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); moveMiner(-1, 0); }
+        else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); moveMiner(1, 0); }
+        else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); moveMiner(0, -1); }
+        else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); moveMiner(0, 1); }
+        else if (e.key === ' ') { e.preventDefault(); document.getElementById('btn-sonar').click(); }
+        else if (e.key === 'F1') { e.preventDefault(); document.getElementById('btn-help').click(); }
+        else if (e.key === 'F2') { e.preventDefault(); toggleSound(); }
+      });
+
+      // Setup modal wiring
+      const setupModal = document.getElementById('setup-modal');
+      document.getElementById('btn-setup').addEventListener('click', () => {
+        renderAvatarSelector();
+        setupModal.classList.remove('hidden');
+        setupModal.classList.add('flex');
+      });
+      document.getElementById('close-setup').addEventListener('click', () => {
+        setupModal.classList.add('hidden');
+        setupModal.classList.remove('flex');
+      });
+
+      const diffInput = document.getElementById('input-difficulty');
+      diffInput.addEventListener('input', () => {
+        const val = Number(diffInput.value);
+        let tag = 'Standard';
+        if (val <= 20) tag = 'Rookie';
+        else if (val >= 80) tag = 'Extreme';
+        else if (val >= 55) tag = 'Veteran';
+        document.getElementById('diff-label').textContent = `${val} (${tag})`;
+      });
+
+      document.getElementById('btn-apply-code').addEventListener('click', () => {
+        const code = document.getElementById('input-bonus-code').value.trim().toUpperCase();
+        const msg = document.getElementById('bonus-code-msg');
+        if (['MIKEY95', 'GREEN98', 'MIKEYSOFT', '1995'].includes(code)) {
+          state.bonusActive = true;
+          msg.textContent = 'Bonus Code Successful! +1 Extra Shield & +1 Sonar Flash!';
+          msg.classList.remove('hidden');
+          playSound('bonus');
+        } else {
+          msg.textContent = 'Unknown code — hint: try MIKEY95 or GREEN98!';
+          msg.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btn-start-shaft').addEventListener('click', () => {
+        state.minerName = document.getElementById('input-miner-name').value.trim() || 'Miner Man';
+        state.difficulty = Number(diffInput.value);
+        state.score = 0;
+        setupModal.classList.add('hidden');
+        setupModal.classList.remove('flex');
+        initGame();
+      });
+
+      // Help & High Scores modals
+      const helpModal = document.getElementById('help-modal');
+      document.getElementById('btn-help').addEventListener('click', () => {
+        helpModal.classList.remove('hidden');
+        helpModal.classList.add('flex');
+      });
+      ['close-help', 'btn-help-ok'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => {
+          helpModal.classList.add('hidden');
+          helpModal.classList.remove('flex');
+        });
+      });
+
+      const scoresModal = document.getElementById('scores-modal');
+      document.getElementById('btn-scores').addEventListener('click', () => {
+        renderHighScores();
+        scoresModal.classList.remove('hidden');
+        scoresModal.classList.add('flex');
+      });
+      ['close-scores', 'btn-scores-ok'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => {
+          scoresModal.classList.add('hidden');
+          scoresModal.classList.remove('flex');
+        });
+      });
+
+      // End-of-round modal buttons
+      const endModal = document.getElementById('end-modal');
+      document.getElementById('btn-play-again').addEventListener('click', () => {
+        endModal.classList.add('hidden');
+        endModal.classList.remove('flex');
+        initGame();
+      });
+      document.getElementById('btn-end-setup').addEventListener('click', () => {
+        endModal.classList.add('hidden');
+        endModal.classList.remove('flex');
+        renderAvatarSelector();
+        setupModal.classList.remove('hidden');
+        setupModal.classList.add('flex');
+      });
+
+      // Launch initial shaft
+      initGame();
+    };
+  </script>
+</body>
+</html>
