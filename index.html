@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Games — green98.com</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gridlock — Word & Logic Puzzle</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,6 +16,32 @@
           fontFamily: {
             sans: ['Inter', 'system-ui', 'sans-serif'],
             serif: ['Newsreader', 'Georgia', 'serif'],
+          },
+          keyframes: {
+            popIn: {
+              '0%': { transform: 'scale(0.92)', opacity: '0' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            },
+            swapPulse: {
+              '0%': { transform: 'scale(0.88)' },
+              '55%': { transform: 'scale(1.04)' },
+              '100%': { transform: 'scale(1)' },
+            },
+            shake: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '25%': { transform: 'translateX(-4px)' },
+              '75%': { transform: 'translateX(4px)' },
+            },
+            celebrate: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-6px)' },
+            }
+          },
+          animation: {
+            'pop-in': 'popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'swap-pulse': 'swapPulse 0.32s cubic-bezier(0.34, 1.56, 0.64, 1)',
+            'shake': 'shake 0.25s ease-in-out',
+            'celebrate': 'celebrate 0.5s ease-in-out',
           }
         }
       }
@@ -30,32 +56,83 @@
       }
     })();
   </script>
+  <style>
+    /* Prevent pull-to-refresh or accidental text selection during fast taps */
+    body {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* Smooth tactile card elevation */
+    .tile-card {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.18s ease,
+                  background-color 0.22s ease,
+                  border-color 0.22s ease;
+    }
+
+    .tile-card:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    /* Custom subtle scrollbar for horizontal puzzle selector on tiny viewports */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
 </head>
 <body class="bg-[#F7F6F2] text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
-  <!-- Top Header -->
-  <header class="w-full border-b border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md sticky top-0 z-20">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <a href="/" class="flex items-center gap-2.5 group">
-        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-serif font-extrabold text-lg shadow-sm group-hover:scale-105 transition-transform">
-          98
-        </div>
-        <div>
-          <span class="font-serif text-xl font-extrabold tracking-tight block leading-none">green98</span>
-          <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Game Arcade</span>
-        </div>
-      </a>
-
-      <div class="flex items-center gap-3">
-        <a href="https://green98.com" class="text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors">
-          green98.com ↗
+  <!-- Top Navigation Header -->
+  <header class="w-full border-b border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
+      <!-- Back Link & Brand Logo -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="../" aria-label="Back to Games Arcade" class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors flex items-center gap-1">
+          <span>←</span>
+          <span class="hidden xs:inline sm:inline">Games</span>
         </a>
-        <button id="theme-toggle" aria-label="Toggle Dark Mode" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-900 dark:bg-indigo-500 text-white flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-serif text-xl sm:text-2xl font-extrabold tracking-tight leading-none">Gridlock</h1>
+            <p class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium tracking-wide uppercase mt-0.5">Row × Column Deduction</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Icons -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btn-how-to" aria-label="How to Play" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5 text-xs sm:text-sm font-semibold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span class="hidden sm:inline">How to Play</span>
+        </button>
+
+        <button id="btn-theme" aria-label="Toggle Dark Mode" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <!-- Sun icon (shown in dark mode) -->
+          <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="5"></circle>
             <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
           </svg>
-          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <!-- Moon icon (shown in light mode) -->
+          <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
@@ -63,127 +140,982 @@
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-    <div class="max-w-2xl mb-10 sm:mb-12">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/80 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 text-xs font-bold mb-4">
-        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-        Web Puzzles &amp; Mini-Games
+  <!-- Main Content Container -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-2 sm:px-6 py-3 sm:py-6 flex flex-col justify-between gap-3 sm:gap-5">
+
+    <!-- Puzzle Selector & Status Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <!-- Puzzle Pills -->
+      <div id="puzzle-selector" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+        <!-- Populated dynamically via JS -->
       </div>
-      <h1 class="font-serif text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-3">
-        Bite-sized games built for the browser.
-      </h1>
-      <p class="text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
-        No accounts, no ads, no downloads. Pick a puzzle below and play instantly on desktop or mobile.
+
+      <!-- Current Puzzle Theme Badge & Progress -->
+      <div class="flex items-center justify-between sm:justify-end gap-3 px-1">
+        <span id="puzzle-subtitle" class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
+          Loading...
+        </span>
+        <div class="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+          <span id="lines-solved-count">0</span>/8 Lines
+        </div>
+      </div>
+    </div>
+
+    <!-- Inline Toast / Status Banner -->
+    <div id="toast-banner" class="h-7 flex items-center justify-center">
+      <p id="toast-text" class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 text-center transition-all duration-200">
+        Tap two unlocked tiles to swap them into their matching row &amp; column.
       </p>
     </div>
 
-    <!-- Games Grid -->
-    <div id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-      <!-- Game cards are rendered cleanly from the GAMES array below -->
+    <!-- 5x5 Gridlock Board Wrapper -->
+    <div class="w-full flex-1 flex items-center justify-center">
+      <div id="board-grid"
+           role="grid"
+           aria-label="Gridlock 4 by 4 puzzle board"
+           class="w-full max-w-[680px] grid grid-cols-5 gap-1.5 sm:gap-2.5 select-none">
+        <!-- 25 cells (1 corner + 4 col headers + 4 row headers + 16 tiles) rendered by JS -->
+      </div>
+    </div>
+
+    <!-- Bottom Controls Bar -->
+    <div class="w-full max-w-[680px] mx-auto pt-1 pb-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Left: Swap Counter Pill -->
+      <div class="flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-2 rounded-2xl shadow-sm">
+        <div class="flex flex-col">
+          <span class="text-[10px] uppercase tracking-wider font-bold text-slate-400 dark:text-slate-500 leading-none">Swaps Left</span>
+          <div class="flex items-baseline gap-1.5 mt-0.5">
+            <span id="swaps-left" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-none">12</span>
+            <span id="par-label" class="text-[11px] font-medium text-slate-400 dark:text-slate-500">(Par 6)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Action Buttons -->
+      <div class="flex items-center gap-2">
+        <button id="btn-verify"
+                class="px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70 hover:bg-amber-100 dark:hover:bg-amber-900/50 active:scale-95 transition-all flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span>Check Tiles (<span id="hints-left">2</span>)</span>
+        </button>
+
+        <button id="btn-reset"
+                class="px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-95 transition-all flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span>Reset</span>
+        </button>
+      </div>
     </div>
   </main>
 
-  <!-- Footer -->
-  <footer class="w-full border-t border-slate-200/80 dark:border-slate-800 py-6 mt-auto">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-      <span>© <span id="year"></span> green98.com</span>
-      <span>A few of my silly games</span>
+  <!-- Full Rule Inspector Popover (For long rule headers on small screens) -->
+  <div id="rule-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-5 shadow-2xl animate-pop-in">
+      <div class="flex items-center justify-between mb-2">
+        <span id="rule-modal-type" class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+          Column Rule
+        </span>
+        <button id="close-rule-modal" class="p-1.5 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <h3 id="rule-modal-title" class="text-lg font-extrabold text-slate-900 dark:text-white mb-1">Rule Title</h3>
+      <p id="rule-modal-desc" class="text-sm text-slate-600 dark:text-slate-400">Every tile in this line must satisfy this rule.</p>
     </div>
-  </footer>
+  </div>
+
+  <!-- How to Play Modal -->
+  <div id="howto-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-pop-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-serif text-2xl font-extrabold">How to Play Gridlock</h2>
+        <button id="close-howto-modal" class="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-3.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        <p>
+          Arrange all <strong class="text-slate-900 dark:text-white">16 word tiles</strong> so that every tile fits the intersection of its <strong class="text-indigo-600 dark:text-indigo-400">Row Rule</strong> and <strong class="text-indigo-600 dark:text-indigo-400">Column Rule</strong>.
+        </p>
+
+        <!-- Mini Visual Example -->
+        <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-3 border border-slate-200/80 dark:border-slate-700">
+          <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] font-bold">
+            <div class="p-1.5 text-slate-400 flex items-center justify-center">RULE × RULE</div>
+            <div class="p-1.5 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">Starts with B</div>
+            <div class="p-1.5 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">Starts with C</div>
+            <div class="p-1.5 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center">Fruits</div>
+            <div class="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-400 text-emerald-900 dark:text-emerald-200">BANANA</div>
+            <div class="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-400 text-emerald-900 dark:text-emerald-200">CHERRY</div>
+          </div>
+        </div>
+
+        <ul class="space-y-2">
+          <li class="flex items-start gap-2.5">
+            <span class="mt-0.5 w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold flex items-center justify-center shrink-0">1</span>
+            <span><strong>Anchor Tiles:</strong> 4 tiles start locked in place (with a 🔒 icon) to give you logical starting clues.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="mt-0.5 w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold flex items-center justify-center shrink-0">2</span>
+            <span><strong>Tap or Drag to Swap:</strong> Select any unlocked tile, then tap a second unlocked tile to swap their positions.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center justify-center shrink-0">✓</span>
+            <span><strong>Line Completion:</strong> Whenever all 4 tiles in a row or column are right, that header lights up <strong>green</strong>!</span>
+          </li>
+        </ul>
+      </div>
+
+      <button id="start-playing-btn" class="mt-5 w-full py-3 rounded-2xl bg-slate-900 dark:bg-indigo-600 text-white font-bold text-sm hover:opacity-95 active:scale-98 transition-all">
+        Got It, Let's Play
+      </button>
+    </div>
+  </div>
+
+  <!-- Out of Swaps Modal -->
+  <div id="out-of-swaps-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl animate-pop-in">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+      <h3 class="font-serif text-2xl font-extrabold mb-1">Out of Swaps!</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mb-5">
+        You hit the 12-swap limit, but you're close! Would you like to keep solving in Free Play mode or reset the board?
+      </p>
+      <div class="flex flex-col gap-2">
+        <button id="btn-free-play" class="w-full py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-500 transition-colors">
+          Keep Trying (Free Play)
+        </button>
+        <button id="btn-retry-from-loss" class="w-full py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+          Reset Puzzle
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Modal -->
+  <div id="win-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl animate-pop-in max-h-[90vh] overflow-y-auto">
+      <div id="win-stars" class="flex items-center justify-center gap-1.5 text-2xl mb-2">
+        ⭐⭐⭐
+      </div>
+      <h2 id="win-headline" class="font-serif text-3xl font-extrabold tracking-tight mb-1">Grid Unlocked!</h2>
+      <p id="win-subtext" class="text-sm text-slate-600 dark:text-slate-400 mb-4">
+        Solved Puzzle #1 in 6 swaps (Par 6).
+      </p>
+
+      <!-- Move-by-Move Emoji History Preview -->
+      <div class="bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 rounded-2xl p-3.5 mb-5">
+        <div class="text-[10px] uppercase tracking-wider font-extrabold text-slate-400 dark:text-slate-500 mb-2">
+          Your Solve History (1 Row = 1 Swap)
+        </div>
+        <div id="win-emoji-preview" class="max-h-44 overflow-y-auto font-mono text-sm leading-relaxed tracking-widest flex flex-col items-center">
+          <!-- Rendered by JS -->
+        </div>
+        <div class="mt-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-700/70 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+          <span>🟩 Row Solved</span>
+          <span>🟨 2–3 Right</span>
+          <span>⬜ 0–1 Right</span>
+          <span>🔍 Check Used</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2.5">
+        <button id="btn-share" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 active:scale-98 transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+            <polyline points="16 6 12 2 8 6"></polyline>
+            <line x1="12" y1="2" x2="12" y2="15"></line>
+          </svg>
+          <span id="share-btn-label">Share Result</span>
+        </button>
+
+        <div class="flex gap-2">
+          <button id="btn-close-win" class="flex-1 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+            View Board
+          </button>
+          <button id="btn-next-puzzle" class="flex-1 py-2.5 rounded-2xl bg-slate-900 dark:bg-indigo-600 text-white font-bold text-sm hover:opacity-95 transition-opacity">
+            Next Puzzle →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     /**
-     * ADD OR EDIT YOUR GAMES HERE
-     * - url: Use a relative path like "./gridlock/" for subfolders in this repo,
-     *        or a full URL like "https://yourusername.github.io/other-game/" for other repos.
+     * GRIDLOCK PUZZLE DATA
+     * Each puzzle has 4 Column Rules, 4 Row Rules, a 4x4 matrix of exact solutions,
+     * 4 anchor coordinates [r, c] (one per row and column), and a deterministic initial shuffle
+     * so every player gets a clean, fair, solvable starting state.
      */
-    const GAMES = [
+    const PUZZLES = [
       {
-        title: "Gridlock",
-        tag: "Word & Logic Puzzle",
-        description: "Swap 16 word tiles into a 4×4 grid so every word satisfies both its row rule and column rule. 6 hand-crafted puzzles.",
-        url: "./gridlock/",
-        badge: "New",
-        accent: "from-indigo-500 to-emerald-500",
-        icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-              </svg>`
+        id: 1,
+        title: "Everyday & Fun",
+        par: 6,
+        maxSwaps: 12,
+        cols: ["Starts with S", "Starts with B", "Starts with C", "Starts with M"],
+        rows: ["Fruits", "Toolbox Items", "Board Games", "Animals"],
+        solution: [
+          ["STRAWBERRY", "BANANA", "CHERRY", "MANGO"],
+          ["SAW", "BOLT", "CHISEL", "MALLET"],
+          ["SCRABBLE", "BATTLESHIP", "CLUE", "MONOPOLY"],
+          ["SHARK", "BEAR", "CHEETAH", "MONKEY"]
+        ],
+        anchors: [[0, 0], [1, 2], [2, 1], [3, 3]],
+        // Pre-shuffled coordinates mapping each unlocked slot to another unlocked slot
+        scramble: [
+          [0,0], [2,3], [1,1], [3,0],
+          [0,2], [3,2], [1,2], [0,1],
+          [3,1], [2,1], [0,3], [1,0],
+          [2,0], [1,3], [2,2], [3,3]
+        ]
       },
       {
-        title: "Your Next Project",
-        tag: "Web App / Game",
-        description: "Update this card in index.html with the title, description, and GitHub Pages URL for another game you've already built.",
-        url: "#",
-        badge: "Template",
-        accent: "from-amber-500 to-orange-500",
-        icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-              </svg>`
+        id: 2,
+        title: "Compound Words",
+        par: 6,
+        maxSwaps: 12,
+        cols: ['Follows "SUN"', 'Follows "FIRE"', 'Follows "WATER"', 'Follows "SNOW"'],
+        rows: ["Nature & Sky", "Places & Spots", "People", "Everyday Things"],
+        solution: [
+          ["SHINE", "STORM", "FALL", "FLAKE"],
+          ["DECK", "PLACE", "FRONT", "BANK"],
+          ["BATHER", "FIGHTER", "BOY", "MAN"],
+          ["DIAL", "WORK", "MELON", "BALL"]
+        ],
+        anchors: [[0, 1], [1, 3], [2, 0], [3, 2]],
+        scramble: [
+          [3,0], [0,1], [2,2], [1,0],
+          [0,3], [3,1], [0,0], [1,3],
+          [2,0], [1,2], [3,3], [0,2],
+          [2,1], [1,1], [3,2], [2,3]
+        ]
       },
       {
-        title: "Coming Soon",
-        tag: "In Development",
-        description: "More daily wordplay and logic puzzles on the way. Check back soon!",
-        url: "#",
-        badge: "Soon",
-        accent: "from-slate-500 to-slate-700",
-        icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>`
+        id: 3,
+        title: "Word Anatomy",
+        par: 6,
+        maxSwaps: 12,
+        cols: ["Starts with M", "4 Letters Long", "Double Letters", "Ends in Y"],
+        rows: ["U.S. States", "In the Kitchen", "Sports", "Body Parts"],
+        solution: [
+          ["MAINE", "OHIO", "TENNESSEE", "KENTUCKY"],
+          ["MICROWAVE", "FORK", "SPOON", "PANTRY"],
+          ["MARATHON", "GOLF", "TENNIS", "ARCHERY"],
+          ["MOUTH", "HAND", "COLLARBONE", "KIDNEY"]
+        ],
+        anchors: [[0, 2], [1, 0], [2, 3], [3, 1]],
+        scramble: [
+          [1,3], [3,0], [0,2], [2,1],
+          [1,0], [2,2], [3,3], [0,1],
+          [3,2], [0,3], [1,1], [2,3],
+          [2,0], [3,1], [0,0], [1,2]
+        ]
+      },
+      {
+        id: 4,
+        title: "Shape & Material",
+        par: 6,
+        maxSwaps: 12,
+        cols: ["Round Shape", "Has Stripes", "Made of Wood", "Uses Electricity"],
+        rows: ["Sports Gear", "Home & Decor", "Outdoors", "Food & Kitchen"],
+        solution: [
+          ["BASKETBALL", "REFEREE SHIRT", "BASEBALL BAT", "SCOREBOARD"],
+          ["BEANBAG", "AWNING", "BOOKSHELF", "LAMP"],
+          ["FULL MOON", "TIGER", "OAK TREE", "LIGHTNING"],
+          ["ORANGE", "BACON", "CHOPSTICKS", "TOASTER"]
+        ],
+        anchors: [[0, 3], [1, 1], [2, 0], [3, 2]],
+        scramble: [
+          [2,1], [3,0], [1,2], [0,3],
+          [3,3], [1,1], [0,0], [2,2],
+          [2,0], [0,2], [3,1], [1,0],
+          [1,3], [0,1], [3,2], [2,3]
+        ]
+      },
+      {
+        id: 5,
+        title: "Flora, Fauna & Dance",
+        par: 6,
+        maxSwaps: 12,
+        cols: ["Type of Dance", "Type of Fish", "Type of Bird", "Type of Tree"],
+        rows: ["Starts with S", "4 Letters Long", "Compound Word", "Starts with P"],
+        solution: [
+          ["SALSA", "SALMON", "STORK", "SPRUCE"],
+          ["JIVE", "TUNA", "CROW", "TEAK"],
+          ["FOXTROT", "CATFISH", "BLUEJAY", "REDWOOD"],
+          ["POLKA", "PERCH", "PELICAN", "POPLAR"]
+        ],
+        anchors: [[0, 0], [1, 3], [2, 1], [3, 2]],
+        scramble: [
+          [0,0], [2,2], [3,1], [1,0],
+          [3,0], [0,2], [2,3], [1,3],
+          [1,1], [2,1], [0,3], [3,3],
+          [2,0], [0,1], [3,2], [1,2]
+        ]
+      },
+      {
+        id: 6,
+        title: "Cinema & Worlds",
+        par: 6,
+        maxSwaps: 12,
+        cols: ["Time Travel", "Oceans & Islands", "Outer Space", "Medieval / Fantasy"],
+        rows: ["Famous Movies", "Vehicles & Vessels", "Iconic Props", "Heroes"],
+        solution: [
+          ["BACK TO THE FUTURE", "CAST AWAY", "APOLLO 13", "THE PRINCESS BRIDE"],
+          ["DELOREAN", "SUBMARINE", "ROCKET", "CHARIOT"],
+          ["FLUX CAPACITOR", "COMPASS", "LIGHTSABER", "EXCALIBUR"],
+          ["MARTY MCFLY", "JACK SPARROW", "LUKE SKYWALKER", "KING ARTHUR"]
+        ],
+        anchors: [[0, 1], [1, 2], [2, 3], [3, 0]],
+        scramble: [
+          [2,0], [0,1], [3,3], [1,0],
+          [3,1], [0,2], [1,2], [2,1],
+          [1,3], [3,2], [0,0], [2,3],
+          [3,0], [1,1], [2,2], [0,3]
+        ]
       }
     ];
 
-    function renderGames() {
-      const grid = document.getElementById('games-grid');
-      grid.innerHTML = GAMES.map(game => {
-        const isPlaceholder = game.url === '#';
-        return `
-          <a href="${game.url}"
-             class="group relative bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 flex flex-col justify-between shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-200 ${isPlaceholder ? 'opacity-75' : ''}">
-            <div>
-              <div class="flex items-start justify-between gap-3 mb-5">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${game.accent} text-white flex items-center justify-center shadow-sm">
-                  ${game.icon}
-                </div>
-                <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                  ${game.badge}
-                </span>
-              </div>
+    // Application State
+    const state = {
+      currentPuzzleIndex: 0,
+      grid: [], // 4x4 array of word strings
+      selected: null, // { r, c } or null
+      swapsUsed: 0,
+      freePlay: false,
+      solved: false,
+      hintsRemaining: 2,
+      verifiedTiles: new Set(), // temporarily highlighted "r,c" keys
+      completedPuzzles: new Set(),
+      dragSource: null,
+      moveHistory: [], // Array of { rowStatuses: ['solved'|'partial'|'empty'], usedCheck: boolean } per swap
+      pendingCheckMarker: false // Tracks if "Check Tiles" was clicked before the next swap
+    };
 
-              <div class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-1">
-                ${game.tag}
-              </div>
-              <h2 class="font-serif text-2xl font-extrabold text-slate-900 dark:text-white mb-2 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                ${game.title}
-              </h2>
-              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
-                ${game.description}
-              </p>
-            </div>
+    // Lightweight Web Audio API Synthesizer for subtle tactile feedback (no external files)
+    let audioCtx = null;
+    function playTone(type) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
 
-            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-sm font-bold text-slate-900 dark:text-white">
-              <span>${isPlaceholder ? 'Edit in index.html' : 'Play Now'}</span>
-              <span class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-                →
-              </span>
-            </div>
-          </a>
-        `;
-      }).join('');
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (type === 'select') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(420, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'swap') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(520, now + 0.12);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        } else if (type === 'line') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.09); // E5
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'win') {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(freq, now + idx * 0.09);
+            g.gain.setValueAtTime(0.09, now + idx * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.28);
+            o.start(now + idx * 0.09);
+            o.stop(now + idx * 0.09 + 0.28);
+          });
+        }
+      } catch (e) {
+        // Ignore audio errors if blocked by browser autoplay policy
+      }
     }
 
-    document.getElementById('year').textContent = new Date().getFullYear();
-    document.getElementById('theme-toggle').addEventListener('click', () => {
-      const isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem('green98_theme', isDark ? 'dark' : 'light');
-    });
+    // Check if coordinate [r, c] is a locked anchor tile
+    function isAnchor(r, c) {
+      const puzzle = PUZZLES[state.currentPuzzleIndex];
+      return puzzle.anchors.some(([ar, ac]) => ar === r && ac === c);
+    }
 
-    renderGames();
+    // Evaluate which rows and columns are completely solved
+    function getSolvedLines() {
+      const puzzle = PUZZLES[state.currentPuzzleIndex];
+      const solvedRows = [true, true, true, true];
+      const solvedCols = [true, true, true, true];
+
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          if (state.grid[r][c] !== puzzle.solution[r][c]) {
+            solvedRows[r] = false;
+            solvedCols[c] = false;
+          }
+        }
+      }
+      return { solvedRows, solvedCols };
+    }
+
+    // Initialize or reset a puzzle
+    function loadPuzzle(index) {
+      state.currentPuzzleIndex = index;
+      const puzzle = PUZZLES[index];
+
+      // Build initial scrambled 4x4 grid from scramble coordinate map
+      state.grid = Array.from({ length: 4 }, (_, r) =>
+        Array.from({ length: 4 }, (_, c) => {
+          const [srcR, srcC] = puzzle.scramble[r * 4 + c];
+          return puzzle.solution[srcR][srcC];
+        })
+      );
+
+      state.selected = null;
+      state.swapsUsed = 0;
+      state.freePlay = false;
+      state.solved = false;
+      state.hintsRemaining = 2;
+      state.verifiedTiles.clear();
+      state.moveHistory = [];
+      state.pendingCheckMarker = false;
+
+      setToast('Tap an unlocked tile, then tap another to swap.');
+      renderPuzzleSelector();
+      renderBoard();
+    }
+
+    // Update inline status toast
+    function setToast(msg, tone = 'neutral') {
+      const el = document.getElementById('toast-text');
+      el.textContent = msg;
+      el.className = 'text-xs sm:text-sm font-semibold text-center transition-all duration-200 ';
+      if (tone === 'success') {
+        el.className += 'text-emerald-600 dark:text-emerald-400';
+      } else if (tone === 'warn') {
+        el.className += 'text-amber-600 dark:text-amber-400';
+      } else {
+        el.className += 'text-slate-600 dark:text-slate-300';
+      }
+    }
+
+    // Handle tapping a tile
+    function handleTileTap(r, c) {
+      if (state.solved) return;
+
+      if (isAnchor(r, c)) {
+        setToast('Locked anchor tiles cannot be moved.', 'warn');
+        const btn = document.querySelector(`[data-cell="${r}-${c}"]`);
+        if (btn) {
+          btn.classList.remove('animate-shake');
+          void btn.offsetWidth;
+          btn.classList.add('animate-shake');
+        }
+        return;
+      }
+
+      // If nothing selected yet, select this tile
+      if (!state.selected) {
+        state.selected = { r, c };
+        playTone('select');
+        setToast(`Selected "${state.grid[r][c]}" — tap another tile to swap.`);
+        renderBoard();
+        return;
+      }
+
+      // If tapping the same tile again, deselect
+      if (state.selected.r === r && state.selected.c === c) {
+        state.selected = null;
+        setToast('Selection cleared.');
+        renderBoard();
+        return;
+      }
+
+      // Perform swap between state.selected and { r, c }
+      performSwap(state.selected, { r, c });
+    }
+
+    // Execute swap between two unlocked coordinates
+    function performSwap(first, second) {
+      const prevLines = getSolvedLines();
+      const prevCount = prevLines.solvedRows.filter(Boolean).length + prevLines.solvedCols.filter(Boolean).length;
+
+      // Swap values in grid
+      const temp = state.grid[first.r][first.c];
+      state.grid[first.r][first.c] = state.grid[second.r][second.c];
+      state.grid[second.r][second.c] = temp;
+
+      state.selected = null;
+      state.swapsUsed += 1;
+      state.verifiedTiles.clear();
+
+      // Record snapshot of the 4 puzzle rows after this swap for the move-by-move share graphic
+      const puzzle = PUZZLES[state.currentPuzzleIndex];
+      const rowStatuses = [];
+      for (let r = 0; r < 4; r++) {
+        let correctInRow = 0;
+        for (let c = 0; c < 4; c++) {
+          if (state.grid[r][c] === puzzle.solution[r][c]) {
+            correctInRow++;
+          }
+        }
+        if (correctInRow === 4) {
+          rowStatuses.push('solved');
+        } else if (correctInRow >= 2) {
+          rowStatuses.push('partial');
+        } else {
+          rowStatuses.push('empty');
+        }
+      }
+
+      state.moveHistory.push({
+        rowStatuses,
+        usedCheck: state.pendingCheckMarker
+      });
+      state.pendingCheckMarker = false;
+
+      const newLines = getSolvedLines();
+      const newCount = newLines.solvedRows.filter(Boolean).length + newLines.solvedCols.filter(Boolean).length;
+
+      // Check full victory (all 4 rows and 4 cols solved)
+      if (newCount === 8) {
+        state.solved = true;
+        state.completedPuzzles.add(PUZZLES[state.currentPuzzleIndex].id);
+        playTone('win');
+        renderPuzzleSelector();
+        renderBoard([first, second]);
+        setToast('Puzzle solved! Every row and column matches.', 'success');
+        setTimeout(showWinModal, 550);
+        return;
+      }
+
+      // Feedback if a new row or column just locked in
+      if (newCount > prevCount) {
+        playTone('line');
+        setToast('Nice! A line just locked into place!', 'success');
+      } else {
+        playTone('swap');
+        setToast(`Swapped! (${state.swapsUsed} swap${state.swapsUsed === 1 ? '' : 's'} used)`);
+      }
+
+      renderBoard([first, second]);
+
+      // Check if player ran out of swaps (unless in Free Play)
+      if (!state.freePlay && state.swapsUsed >= puzzle.maxSwaps) {
+        setTimeout(() => {
+          document.getElementById('out-of-swaps-modal').classList.remove('hidden');
+          document.getElementById('out-of-swaps-modal').classList.add('flex');
+        }, 350);
+      }
+    }
+
+    // Hint: Temporarily highlight tiles currently in their exact correct spot
+    function useVerifyHint() {
+      if (state.solved) return;
+      if (state.hintsRemaining <= 0) {
+        setToast('No tile checks left for this puzzle.', 'warn');
+        return;
+      }
+
+      const puzzle = PUZZLES[state.currentPuzzleIndex];
+      state.hintsRemaining -= 1;
+      state.pendingCheckMarker = true;
+      state.verifiedTiles.clear();
+
+      let correctUnlockedCount = 0;
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          if (!isAnchor(r, c) && state.grid[r][c] === puzzle.solution[r][c]) {
+            state.verifiedTiles.add(`${r},${c}`);
+            correctUnlockedCount++;
+          }
+        }
+      }
+
+      playTone('line');
+      setToast(`Highlighting ${correctUnlockedCount} correctly placed unlocked tile${correctUnlockedCount === 1 ? '' : 's'}!`, 'success');
+      renderBoard();
+
+      setTimeout(() => {
+        state.verifiedTiles.clear();
+        renderBoard();
+      }, 2400);
+    }
+
+    // Render top puzzle navigation pills
+    function renderPuzzleSelector() {
+      const container = document.getElementById('puzzle-selector');
+      container.innerHTML = '';
+
+      PUZZLES.forEach((p, idx) => {
+        const isActive = idx === state.currentPuzzleIndex;
+        const isDone = state.completedPuzzles.has(p.id);
+
+        const btn = document.createElement('button');
+        btn.className = `px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 ${
+          isActive
+            ? 'bg-slate-900 text-white dark:bg-indigo-600 shadow-xs'
+            : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
+        }`;
+        btn.innerHTML = `<span>#${p.id}</span>${isDone ? '<span class="text-emerald-400">✓</span>' : ''}`;
+        btn.addEventListener('click', () => loadPuzzle(idx));
+        container.appendChild(btn);
+      });
+
+      const current = PUZZLES[state.currentPuzzleIndex];
+      document.getElementById('puzzle-subtitle').textContent = `Puzzle #${current.id}: ${current.title}`;
+    }
+
+    // Open full rule inspector modal (helpful on narrow mobile screens)
+    function openRuleModal(type, title) {
+      document.getElementById('rule-modal-type').textContent = type;
+      document.getElementById('rule-modal-title').textContent = title;
+      document.getElementById('rule-modal-desc').textContent =
+        type === 'Column Rule'
+          ? `All 4 words in this vertical column must fit: "${title}".`
+          : `All 4 words in this horizontal row must fit: "${title}".`;
+      const modal = document.getElementById('rule-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // Render the 5x5 Gridlock Board and HUD counters
+    function renderBoard(swappedCoords = []) {
+      const puzzle = PUZZLES[state.currentPuzzleIndex];
+      const board = document.getElementById('board-grid');
+      const { solvedRows, solvedCols } = getSolvedLines();
+
+      // Update HUD counters
+      const solvedCount = solvedRows.filter(Boolean).length + solvedCols.filter(Boolean).length;
+      document.getElementById('lines-solved-count').textContent = solvedCount;
+
+      const swapsLeftEl = document.getElementById('swaps-left');
+      if (state.freePlay) {
+        swapsLeftEl.textContent = '∞';
+        document.getElementById('par-label').textContent = `(${state.swapsUsed} used)`;
+      } else {
+        const left = Math.max(0, puzzle.maxSwaps - state.swapsUsed);
+        swapsLeftEl.textContent = left;
+        swapsLeftEl.className = `text-base sm:text-lg font-extrabold leading-none ${
+          left <= 3 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'
+        }`;
+        document.getElementById('par-label').textContent = `(Par ${puzzle.par})`;
+      }
+
+      document.getElementById('hints-left').textContent = state.hintsRemaining;
+      const verifyBtn = document.getElementById('btn-verify');
+      verifyBtn.disabled = state.hintsRemaining <= 0 || state.solved;
+      verifyBtn.classList.toggle('opacity-50', verifyBtn.disabled);
+
+      // Clear and rebuild 5x5 grid
+      board.innerHTML = '';
+
+      // 1. Top-Left Corner Cell
+      const corner = document.createElement('div');
+      corner.className = 'aspect-square sm:aspect-[4/3] rounded-xl sm:rounded-2xl bg-slate-200/50 dark:bg-slate-900/60 border border-dashed border-slate-300 dark:border-slate-800 flex flex-col items-center justify-center p-1 text-center';
+      corner.innerHTML = `
+        <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 leading-tight">ROW</span>
+        <span class="text-[10px] sm:text-xs font-black text-slate-400 dark:text-slate-600 leading-none my-0.5">×</span>
+        <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 leading-tight">COL</span>
+      `;
+      board.appendChild(corner);
+
+      // 2. Top Row: 4 Column Rule Headers
+      for (let c = 0; c < 4; c++) {
+        const isColSolved = solvedCols[c];
+        const colHeader = document.createElement('button');
+        colHeader.type = 'button';
+        colHeader.title = puzzle.cols[c];
+        colHeader.className = `aspect-square sm:aspect-[4/3] rounded-xl sm:rounded-2xl p-1 sm:p-2 flex flex-col items-center justify-center text-center border transition-all duration-300 ${
+          isColSolved
+            ? 'bg-emerald-600 dark:bg-emerald-600 border-emerald-500 text-white shadow-sm'
+            : 'bg-slate-200/80 dark:bg-slate-800/90 border-slate-300/80 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-300/70 dark:hover:bg-slate-800'
+        }`;
+        colHeader.innerHTML = `
+          <span class="text-[10px] sm:text-xs md:text-sm font-extrabold leading-tight line-clamp-3 break-words">${puzzle.cols[c]}</span>
+          ${isColSolved ? '<span class="mt-0.5 text-[10px] font-bold opacity-90">✓</span>' : ''}
+        `;
+        colHeader.addEventListener('click', () => openRuleModal('Column Rule', puzzle.cols[c]));
+        board.appendChild(colHeader);
+      }
+
+      // 3. Rows 0..3: Row Header + 4 Word Tiles
+      for (let r = 0; r < 4; r++) {
+        const isRowSolved = solvedRows[r];
+        const rowHeader = document.createElement('button');
+        rowHeader.type = 'button';
+        rowHeader.title = puzzle.rows[r];
+        rowHeader.className = `aspect-square sm:aspect-[4/3] rounded-xl sm:rounded-2xl p-1 sm:p-2 flex flex-col items-center justify-center text-center border transition-all duration-300 ${
+          isRowSolved
+            ? 'bg-emerald-600 dark:bg-emerald-600 border-emerald-500 text-white shadow-sm'
+            : 'bg-slate-200/80 dark:bg-slate-800/90 border-slate-300/80 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-300/70 dark:hover:bg-slate-800'
+        }`;
+        rowHeader.innerHTML = `
+          <span class="text-[10px] sm:text-xs md:text-sm font-extrabold leading-tight line-clamp-3 break-words">${puzzle.rows[r]}</span>
+          ${isRowSolved ? '<span class="mt-0.5 text-[10px] font-bold opacity-90">✓</span>' : ''}
+        `;
+        rowHeader.addEventListener('click', () => openRuleModal('Row Rule', puzzle.rows[r]));
+        board.appendChild(rowHeader);
+
+        // 4 Word Tiles in this row
+        for (let c = 0; c < 4; c++) {
+          const word = state.grid[r][c];
+          const locked = isAnchor(r, c);
+          const isSelected = state.selected && state.selected.r === r && state.selected.c === c;
+          const isLineSolved = isRowSolved || isColSolvedAt(solvedCols, c);
+          const isVerified = state.verifiedTiles.has(`${r},${c}`);
+          const justSwapped = swappedCoords.some(coord => coord.r === r && coord.c === c);
+
+          const tile = document.createElement('button');
+          tile.type = 'button';
+          tile.dataset.cell = `${r}-${c}`;
+          tile.setAttribute('aria-label', `${word}${locked ? ', locked anchor' : ''}`);
+
+          // Dynamic font sizing for longer multi-word entries
+          let fontSizeClass = 'text-[10px] sm:text-xs md:text-sm';
+          if (word.length >= 14) {
+            fontSizeClass = 'text-[8.5px] sm:text-[11px] md:text-xs';
+          } else if (word.length >= 10) {
+            fontSizeClass = 'text-[9.5px] sm:text-xs md:text-[13px]';
+          }
+
+          let visualClasses = '';
+          if (state.solved || isLineSolved) {
+            visualClasses = 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-400 dark:border-emerald-600 text-emerald-950 dark:text-emerald-100 shadow-xs';
+          } else if (isSelected) {
+            visualClasses = 'bg-indigo-600 border-indigo-600 text-white shadow-lg ring-2 ring-indigo-400/50 scale-[1.03] z-10';
+          } else if (isVerified) {
+            visualClasses = 'bg-amber-100 dark:bg-amber-900/60 border-amber-400 text-amber-950 dark:text-amber-100 ring-2 ring-amber-400/60';
+          } else if (locked) {
+            visualClasses = 'bg-slate-100 dark:bg-slate-900/95 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-default';
+          } else {
+            visualClasses = 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 text-slate-900 dark:text-slate-100 shadow-xs hover:border-indigo-300 dark:hover:border-indigo-600 hover:shadow-md cursor-pointer';
+          }
+
+          tile.className = `tile-card relative aspect-square sm:aspect-[4/3] rounded-xl sm:rounded-2xl p-1 sm:p-2 border-2 flex flex-col items-center justify-center text-center ${visualClasses} ${
+            justSwapped ? 'animate-swap-pulse' : ''
+          }`;
+
+          tile.innerHTML = `
+            ${locked ? `
+              <span class="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 text-slate-400 dark:text-slate-500" title="Anchor Clue">
+                <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
+                </svg>
+              </span>
+            ` : ''}
+            <span class="${fontSizeClass} font-bold tracking-tight leading-tight uppercase break-words hyphens-auto px-0.5">
+              ${word}
+            </span>
+          `;
+
+          // Tap / Click handler
+          tile.addEventListener('click', () => handleTileTap(r, c));
+
+          // Desktop Drag-and-Drop support for unlocked tiles
+          if (!locked && !state.solved) {
+            tile.draggable = true;
+            tile.addEventListener('dragstart', (e) => {
+              state.dragSource = { r, c };
+              state.selected = { r, c };
+              e.dataTransfer.effectAllowed = 'move';
+            });
+            tile.addEventListener('dragover', (e) => {
+              e.preventDefault();
+              e.dataTransfer.dropEffect = 'move';
+            });
+            tile.addEventListener('drop', (e) => {
+              e.preventDefault();
+              if (state.dragSource && (state.dragSource.r !== r || state.dragSource.c !== c)) {
+                performSwap(state.dragSource, { r, c });
+              }
+              state.dragSource = null;
+            });
+          }
+
+          board.appendChild(tile);
+        }
+      }
+    }
+
+    function isColSolvedAt(solvedCols, c) {
+      return solvedCols[c];
+    }
+
+    // Calculate star rating based on swaps vs par
+    function getStarRating() {
+      const puzzle = PUZZLES[state.currentPuzzleIndex];
+      if (state.swapsUsed <= puzzle.par) return { stars: '⭐⭐⭐', label: 'Mastermind!' };
+      if (state.swapsUsed <= puzzle.par + 3) return { stars: '⭐⭐', label: 'Great Deduction!' };
+      return { stars: '⭐', label: 'Grid Unlocked!' };
+    }
+
+    // Build the move-by-move emoji rows representing each swap made by the player
+    function buildHistoryEmojiLines() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const emptySquare = isDark ? '⬛' : '⬜';
+
+      return state.moveHistory.map((entry) => {
+        const blocks = entry.rowStatuses
+          .map((status) => {
+            if (status === 'solved') return '🟩';
+            if (status === 'partial') return '🟨';
+            return emptySquare;
+          })
+          .join('');
+        return entry.usedCheck ? `${blocks}🔍` : blocks;
+      });
+    }
+
+    // Show Victory Modal
+    function showWinModal() {
+      const puzzle = PUZZLES[state.currentPuzzleIndex];
+      const rating = getStarRating();
+
+      document.getElementById('win-stars').textContent = rating.stars;
+      document.getElementById('win-headline').textContent = rating.label;
+      document.getElementById('win-subtext').textContent =
+        `Solved Puzzle #${puzzle.id} (${puzzle.title}) in ${state.swapsUsed} swap${state.swapsUsed === 1 ? '' : 's'} (Par ${puzzle.par}).`;
+
+      // Render one emoji row per swap taken
+      const historyLines = buildHistoryEmojiLines();
+      document.getElementById('win-emoji-preview').innerHTML = historyLines
+        .map((line, idx) => `<div class="whitespace-nowrap"><span class="text-[10px] text-slate-400 mr-2 select-none">${String(idx + 1).padStart(2, '0')}</span>${line}</div>`)
+        .join('');
+      document.getElementById('share-btn-label').textContent = 'Share Result';
+
+      const winModal = document.getElementById('win-modal');
+      winModal.classList.remove('hidden');
+      winModal.classList.add('flex');
+    }
+
+    // Copy Wordle/Connections-style share text to clipboard using execCommand fallback
+    function shareResult() {
+      const puzzle = PUZZLES[state.currentPuzzleIndex];
+      const rating = getStarRating();
+      const historyLines = buildHistoryEmojiLines();
+
+      const shareText = [
+        `Gridlock #${puzzle.id} — Solved in ${state.swapsUsed} swap${state.swapsUsed === 1 ? '' : 's'}`,
+        `${rating.stars} (Par ${puzzle.par})`,
+        ...historyLines
+      ].join('\n');
+
+      const textarea = document.createElement('textarea');
+      textarea.value = shareText;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        document.getElementById('share-btn-label').textContent = 'Copied to Clipboard! ✓';
+      } catch (err) {
+        document.getElementById('share-btn-label').textContent = 'Unable to Copy';
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Wire up all UI event listeners on window load
+    window.onload = function () {
+      // Theme toggle (persists across all pages on games.green98.com)
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('green98_theme', isDark ? 'dark' : 'light');
+      });
+
+      // How to Play modal controls
+      const howToModal = document.getElementById('howto-modal');
+      document.getElementById('btn-how-to').addEventListener('click', () => {
+        howToModal.classList.remove('hidden');
+        howToModal.classList.add('flex');
+      });
+      document.getElementById('close-howto-modal').addEventListener('click', () => {
+        howToModal.classList.add('hidden');
+        howToModal.classList.remove('flex');
+      });
+      document.getElementById('start-playing-btn').addEventListener('click', () => {
+        howToModal.classList.add('hidden');
+        howToModal.classList.remove('flex');
+      });
+
+      // Rule inspector modal close
+      const ruleModal = document.getElementById('rule-modal');
+      document.getElementById('close-rule-modal').addEventListener('click', () => {
+        ruleModal.classList.add('hidden');
+        ruleModal.classList.remove('flex');
+      });
+      ruleModal.addEventListener('click', (e) => {
+        if (e.target === ruleModal) {
+          ruleModal.classList.add('hidden');
+          ruleModal.classList.remove('flex');
+        }
+      });
+
+      // Bottom buttons
+      document.getElementById('btn-verify').addEventListener('click', useVerifyHint);
+      document.getElementById('btn-reset').addEventListener('click', () => loadPuzzle(state.currentPuzzleIndex));
+
+      // Out of swaps modal buttons
+      const outModal = document.getElementById('out-of-swaps-modal');
+      document.getElementById('btn-free-play').addEventListener('click', () => {
+        state.freePlay = true;
+        outModal.classList.add('hidden');
+        outModal.classList.remove('flex');
+        setToast('Free Play enabled — take as many swaps as you need!');
+        renderBoard();
+      });
+      document.getElementById('btn-retry-from-loss').addEventListener('click', () => {
+        outModal.classList.add('hidden');
+        outModal.classList.remove('flex');
+        loadPuzzle(state.currentPuzzleIndex);
+      });
+
+      // Victory modal buttons
+      const winModal = document.getElementById('win-modal');
+      document.getElementById('btn-share').addEventListener('click', shareResult);
+      document.getElementById('btn-close-win').addEventListener('click', () => {
+        winModal.classList.add('hidden');
+        winModal.classList.remove('flex');
+      });
+      document.getElementById('btn-next-puzzle').addEventListener('click', () => {
+        winModal.classList.add('hidden');
+        winModal.classList.remove('flex');
+        const nextIdx = (state.currentPuzzleIndex + 1) % PUZZLES.length;
+        loadPuzzle(nextIdx);
+      });
+
+      // Start on Puzzle #1
+      loadPuzzle(0);
+    };
   </script>
 </body>
 </html>
