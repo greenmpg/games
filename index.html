@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Games — green98.com</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,700;6..72,800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-[#F7F6F2] text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Top Header -->
+  <header class="w-full border-b border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-serif font-extrabold text-lg shadow-sm group-hover:scale-105 transition-transform">
+          98
+        </div>
+        <div>
+          <span class="font-serif text-xl font-extrabold tracking-tight block leading-none">green98</span>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Game Arcade</span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-3">
+        <a href="https://green98.com" class="text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors">
+          green98.com ↗
+        </a>
+        <button id="theme-toggle" aria-label="Toggle Dark Mode" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+    <div class="max-w-2xl mb-10 sm:mb-12">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/80 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 text-xs font-bold mb-4">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        Web Puzzles &amp; Mini-Games
+      </div>
+      <h1 class="font-serif text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-3">
+        Bite-sized games built for the browser.
+      </h1>
+      <p class="text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
+        No accounts, no ads, no downloads. Pick a puzzle below and play instantly on desktop or mobile.
+      </p>
+    </div>
+
+    <!-- Games Grid -->
+    <div id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+      <!-- Game cards are rendered cleanly from the GAMES array below -->
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full border-t border-slate-200/80 dark:border-slate-800 py-6 mt-auto">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <span>© <span id="year"></span> green98.com — Hosted on GitHub Pages</span>
+      <span>Built for quick daily brainteasers</span>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * ADD OR EDIT YOUR GAMES HERE
+     * - url: Use a relative path like "./gridlock/" for subfolders in this repo,
+     *        or a full URL like "https://yourusername.github.io/other-game/" for other repos.
+     */
+    const GAMES = [
+      {
+        title: "Gridlock",
+        tag: "Word & Logic Puzzle",
+        description: "Swap 16 word tiles into a 4×4 grid so every word satisfies both its row rule and column rule. 6 hand-crafted puzzles.",
+        url: "./gridlock/",
+        badge: "New",
+        accent: "from-indigo-500 to-emerald-500",
+        icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              </svg>`
+      },
+      {
+        title: "Your Next Project",
+        tag: "Web App / Game",
+        description: "Update this card in index.html with the title, description, and GitHub Pages URL for another game you've already built.",
+        url: "#",
+        badge: "Template",
+        accent: "from-amber-500 to-orange-500",
+        icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>`
+      },
+      {
+        title: "Coming Soon",
+        tag: "In Development",
+        description: "More daily wordplay and logic puzzles on the way. Check back soon!",
+        url: "#",
+        badge: "Soon",
+        accent: "from-slate-500 to-slate-700",
+        icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>`
+      }
+    ];
+
+    function renderGames() {
+      const grid = document.getElementById('games-grid');
+      grid.innerHTML = GAMES.map(game => {
+        const isPlaceholder = game.url === '#';
+        return `
+          <a href="${game.url}"
+             class="group relative bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 flex flex-col justify-between shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-200 ${isPlaceholder ? 'opacity-75' : ''}">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${game.accent} text-white flex items-center justify-center shadow-sm">
+                  ${game.icon}
+                </div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                  ${game.badge}
+                </span>
+              </div>
+
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-1">
+                ${game.tag}
+              </div>
+              <h2 class="font-serif text-2xl font-extrabold text-slate-900 dark:text-white mb-2 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                ${game.title}
+              </h2>
+              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
+                ${game.description}
+              </p>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-sm font-bold text-slate-900 dark:text-white">
+              <span>${isPlaceholder ? 'Edit in index.html' : 'Play Now'}</span>
+              <span class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                →
+              </span>
+            </div>
+          </a>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+
+    renderGames();
+  </script>
+</body>
+</html>
