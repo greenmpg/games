@@ -20,6 +20,15 @@
         }
       }
     };
+
+    // Apply saved theme immediately to prevent light-mode flash on navigation
+    (function () {
+      const savedTheme = localStorage.getItem('green98_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
   </script>
 </head>
 <body class="bg-[#F7F6F2] text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -170,7 +179,8 @@
 
     document.getElementById('year').textContent = new Date().getFullYear();
     document.getElementById('theme-toggle').addEventListener('click', () => {
-      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('green98_theme', isDark ? 'dark' : 'light');
     });
 
     renderGames();
